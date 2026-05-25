@@ -1,0 +1,7 @@
+          },
+        ],
+        location: "[redacted/dynamic]",
+        destinationCalendar: [],
+        // hideCalendarNotes: false,
+        requiresConfirmation: "[redacted/dynamic]",
+        eventTypeId: "[redacted/dynamic]",
