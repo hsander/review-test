@@ -1,36 +1,52 @@
 # review-test
 
-Тестовый NestJS-проект для отладки review-engine. Используется как целевой репозиторий, на котором создаются Merge Request и проверяется работа автоматического code review.
+Benchmark fixture repository for evaluating LLM code review quality.
 
-Собственной бизнес-логики не содержит — это проект-заглушка.
+Contains real-world code changes from open-source projects (Python/TypeScript) with curated golden comments as ground truth.
 
-## Запуск
+## Structure
 
-```bash
-# Установка зависимостей
-npm install
+```
+src/
+  python/     — Python files from Sentry PRs
+  typescript/ — TypeScript files from Cal.com PRs
 
-# Запуск в режиме разработки
-npm run start:dev
-
-# Сборка
-npm run build
-
-# Запуск production
-npm run start:prod
+benchmark/
+  golden_comments/
+    sentry.json       — 10 PRs, ~30 golden issues (Python)
+    cal_dot_com.json  — 10 PRs, ~40 golden issues (TypeScript)
+  diffs/              — Raw GitHub PR diffs
+  scripts/
+    judge_job.py               — Fetch completed job, judge vs golden, update report
+    run_benchmark.py           — Submit all MRs to review-engine automatically
+    evaluate.py                — Batch evaluation of saved results
+    extract_and_branch.py      — Recreate branches from diffs
+    create_mrs.py              — Create GitLab MRs from branches
+    benchmark_config.example.json
+  results/            — Evaluation results (gitignored)
 ```
 
-## Тесты
+## MR Map
+
+| MR | Language | Source |
+|---|---|---|
+| !2–!11 | TypeScript | github.com/calcom/cal.com |
+| !12–!19 | Python | github.com/getsentry/sentry |
+
+## Running evaluation
+
+After running a MR through review-engine, evaluate with:
 
 ```bash
-npm run test          # unit
-npm run test:e2e      # e2e
-npm run test:cov      # coverage
+python3 benchmark/scripts/judge_job.py \
+  --job-id <mongo_job_id> \
+  --mr-key sentry/pr-93824 \
+  --model-name <model-name> \
+  --engine-url http://localhost:3000 \
+  --engine-token <AUTOMATION_TOKEN> \
+  --judge-token <KIRO_TOKEN>
 ```
 
-## Lint / Format
+Results accumulate in `benchmark/results/report.json`.
 
-```bash
-npm run lint
-npm run format
-```
+Copy `benchmark/scripts/benchmark_config.example.json` → `benchmark/scripts/benchmark_config.json` and fill in tokens/model IDs to use `--config` shorthand.
