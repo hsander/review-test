@@ -1,24 +1,17 @@
-  Workflow,
-  WorkflowsOnEventTypes,
-  WorkflowStep,
-} from "@prisma/client";
-import {
-  BookingStatus,
-          },
-        });
+        const bookingRefsFiltered: BookingReference[] = bookingToReschedule.references.filter(
+          (ref) => !!credentialsMap.get(ref.type)
+        );
+        bookingRefsFiltered.forEach(async (bookingRef) => {
+          if (bookingRef.uid) {
+            if (bookingRef.type.endsWith("_calendar")) {
+              const calendar = await getCalendar(credentialsMap.get(bookingRef.type));
 
-        // delete scheduled jobs of previous booking
-        cancelScheduledJobs(bookingToReschedule);
+              return calendar?.deleteEvent(
+                bookingRef.uid,
+            }
 
-        //cancel workflow reminders of previous booking
-        bookingToReschedule.workflowReminders.forEach((reminder) => {
-          if (reminder.method === WorkflowMethods.EMAIL) {
-            deleteScheduledEmailReminder(reminder.id, reminder.referenceId);
-          } else if (reminder.method === WorkflowMethods.SMS) {
-            deleteScheduledSMSReminder(reminder.id, reminder.referenceId);
-          }
-        });
-
-        const [mainAttendee] = bookingToReschedule.attendees;
-        // @NOTE: Should we assume attendees language?
-        const tAttendees = await getTranslation(mainAttendee.locale ?? "en", "common");
+            // Posible to refactor TODO:
+            const paymentApp = await appStore[paymentAppCredential?.app?.dirName as keyof typeof appStore];
+            if (!(paymentApp && "lib" in paymentApp && "PaymentService" in paymentApp.lib)) {
+              console.warn(`payment App service of type ${paymentApp} is not implemented`);
+              return null;
