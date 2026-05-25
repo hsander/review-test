@@ -1,0 +1,13 @@
+{
+  "engine_url": "http://localhost:3000",
+  "engine_token": "<AUTOMATION_TOKEN from review-engine .env.local>",
+  "gitlab_base": "https://git.sberdevices.ru",
+  "judge_url": "https://private-router.wbrush.ru/v1",
+  "judge_token": "sk-8b23ac2f6168803b-fdfba6-f4aee8cb",
+  "judge_model": "kr/claude-sonnet-4.5",
+  "models": [
+    {"id": "<MongoDB _id of model>", "name": "kiro-claude-sonnet-4.5"},
+    {"id": "<MongoDB _id of model>", "name": "glm-5.1-rndml-api"},
+    {"id": "<MongoDB _id of model>", "name": "qwen3-rndml-api"}
+  ]
+}
