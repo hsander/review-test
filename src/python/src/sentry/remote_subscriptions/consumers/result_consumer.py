@@ -1,0 +1,57 @@
+from arroyo.types import BrokerValue, Commit, FilteredPayload, Message, Partition
+
+from sentry.conf.types.kafka_definition import Topic, get_topic_codec
+from sentry.remote_subscriptions.models import BaseRemoteSubscription
+from sentry.utils import metrics
+from sentry.utils.arroyo import MultiprocessingPool, run_task_with_multiprocessing
+    Does the consumer process all messages in parallel.
+    """
+
+    multiprocessing_pool: MultiprocessingPool | None = None
+    input_block_size: int | None = None
+    output_block_size: int | None = None
+
+    def __init__(
+        self,
+        mode: Literal["batched-parallel", "parallel", "serial"] = "serial",
+        max_batch_size: int | None = None,
+        max_batch_time: int | None = None,
+        max_workers: int | None = None,
+    ) -> None:
+        self.mode = mode
+        metric_tags = {"identifier": self.identifier, "mode": self.mode}
+        if mode == "batched-parallel":
+            self.batched_parallel = True
+            self.parallel_executor = ThreadPoolExecutor(max_workers=max_workers)
+            if num_processes is None:
+                num_processes = multiprocessing.cpu_count()
+            self.multiprocessing_pool = MultiprocessingPool(num_processes)
+
+        metrics.incr(
+            "remote_subscriptions.result_consumer.start",
+        if output_block_size is not None:
+            self.output_block_size = output_block_size
+
+        self.result_processor = self.result_processor_cls()
+
+    @property
+    @abc.abstractmethod
+    def topic_for_codec(self) -> Topic:
+    def shutdown(self) -> None:
+        if self.parallel_executor:
+            self.parallel_executor.shutdown()
+
+    def decode_payload(self, topic_for_codec, payload: KafkaPayload | FilteredPayload) -> T | None:
+        assert not isinstance(payload, FilteredPayload)
+            return self.create_thread_parallel_worker(commit)
+        if self.parallel:
+            return self.create_multiprocess_worker(commit)
+        else:
+            return self.create_serial_worker(commit)
+
+            next_step=batch_processor,
+        )
+
+    def partition_message_batch(self, message: Message[ValuesBatch[KafkaPayload]]) -> list[list[T]]:
+        """
+        Takes a batch of messages and partitions them based on the `build_payload_grouping_key` method.
