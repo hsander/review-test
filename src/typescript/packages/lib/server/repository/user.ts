@@ -1,0 +1,6 @@
+            eventTypeId: true,
+            externalId: true,
+            integration: true,
+          },
+        },
+        completedOnboarding: true,
