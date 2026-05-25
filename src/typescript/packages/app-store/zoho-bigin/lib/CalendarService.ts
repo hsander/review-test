@@ -1,0 +1,17 @@
+import type { CredentialPayload } from "@calcom/types/Credential";
+
+import getAppKeysFromSlug from "../../_utils/getAppKeysFromSlug";
+import { appKeysSchema } from "../zod";
+
+export type BiginToken = {
+      refresh_token: credentialKey.refresh_token,
+    };
+
+    const tokenInfo = await axios.post(accountsUrl, qs.stringify(formData), {
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded;charset=utf-8",
+      },
+    });
+
+    if (!tokenInfo.data.error) {
+      // set expiry date as offset from current time.
