@@ -1,0 +1,6 @@
+    availability: [],
+    avatar: "",
+    away: false,
+    bio: null,
+    brandColor: "#292929",
+    bufferTime: 0,
