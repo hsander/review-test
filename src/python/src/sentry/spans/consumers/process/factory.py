@@ -1,25 +1,17 @@
-import time
-from collections.abc import Callable, Mapping
-from functools import partial
+        num_processes: int,
+        input_block_size: int | None,
+        output_block_size: int | None,
+        produce_to_pipe: Callable[[KafkaPayload], None] | None = None,
+    ):
+        super().__init__()
+        self.input_block_size = input_block_size
+        self.output_block_size = output_block_size
+        self.num_processes = num_processes
+        self.produce_to_pipe = produce_to_pipe
 
-import rapidjson
-from arroyo.backends.kafka.consumer import KafkaPayload
-from arroyo.processing.strategies.commit import CommitOffsets
-from arroyo.processing.strategies.run_task import RunTask
-from arroyo.types import Commit, FilteredPayload, Message, Partition
-
-from sentry.spans.buffer import Span, SpansBuffer
-from sentry.spans.consumers.process.flusher import SpanFlusher
-        if min_timestamp is None or timestamp < min_timestamp:
-            min_timestamp = timestamp
-
-        val = rapidjson.loads(payload.value)
-        span = Span(
-            trace_id=val["trace_id"],
-            span_id=val["span_id"],
-            parent_span_id=val.get("parent_span_id"),
-            project_id=val["project_id"],
-            payload=payload.value,
-            is_segment_span=bool(val.get("parent_span_id") is None or val.get("is_remote")),
+        if self.num_processes != 1:
+        flusher = self._flusher = SpanFlusher(
+            buffer,
+            next_step=committer,
+            produce_to_pipe=self.produce_to_pipe,
         )
-        spans.append(span)

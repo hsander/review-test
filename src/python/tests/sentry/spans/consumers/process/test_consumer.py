@@ -1,12 +1,19 @@
-                            "project_id": 12,
-                            "span_id": "a" * 16,
-                            "trace_id": "b" * 32,
-                        }
-                    ).encode("ascii"),
-                    [],
-                "segment_id": "aaaaaaaaaaaaaaaa",
-                "span_id": "aaaaaaaaaaaaaaaa",
-                "trace_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+from datetime import datetime
+
+import pytest
+from sentry.spans.consumers.process.factory import ProcessSpansStrategyFactory
+
+
+@pytest.mark.django_db
+def test_basic(monkeypatch):
+    # Flush very aggressively to make test pass instantly
+    monkeypatch.setattr("time.sleep", lambda _: None)
+    step.poll()
+    fac._flusher.current_drift.value = 9000  # "advance" our "clock"
+
+    step.join()
+
+    (msg,) = messages
             },
         ],
     }
